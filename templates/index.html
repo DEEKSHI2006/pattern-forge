@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatternForge - DSA Pattern Code Generator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-theme="dark">
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo">
+          <i class="fas fa-shapes"></i>
+          <h1>PatternForge</h1>
+        </div>
+        <p class="tagline">Transform ASCII patterns into code instantly</p>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-ghost" onclick="toggleTheme()" title="Toggle theme">
+          <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+        <button class="btn btn-ghost" onclick="showHistory()" title="History">
+          <i class="fas fa-history"></i>
+        </button>
+        <button class="btn btn-ghost" onclick="showProgress()" title="My Progress">
+          <i class="fas fa-trophy"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="editor" onclick="switchTab('editor')">
+        <i class="fas fa-code"></i> Code Editor
+      </button>
+      <button class="nav-tab" data-tab="canvas" onclick="switchTab('canvas')">
+        <i class="fas fa-paint-brush"></i> Draw Pattern
+      </button>
+      <button class="nav-tab" data-tab="challenge" onclick="switchTab('challenge')">
+        <i class="fas fa-gamepad"></i> Challenges
+      </button>
+      <button class="nav-tab" data-tab="ai" onclick="switchTab('ai')">
+        <i class="fas fa-robot"></i> AI Generator
+      </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      
+      <!-- EDITOR TAB -->
+      <div class="tab-content active" id="tab-editor">
+        <div class="editor-grid">
+          <!-- Input Section -->
+          <section class="input-section">
+            <div class="section-header">
+              <h2><i class="fas fa-keyboard"></i> Input Pattern</h2>
+              <div class="controls">
+                <select id="language" title="Select programming language">
+                  <option value="python">🐍 Python</option>
+                  <option value="java">☕ Java</option>
+                  <option value="cpp">⚡ C++</option>
+                  <option value="javascript">🌐 JavaScript</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="input-container">
+              <textarea id="pattern" placeholder="Enter your pattern here, e.g.:
+*
+**
+***
+****
+*****" oninput="livePreview()"></textarea>
+              <div class="input-actions">
+                <button class="btn btn-ghost" onclick="clearPattern()" title="Clear">
+                  <i class="fas fa-eraser"></i>
+                </button>
+                <button class="btn btn-ghost" onclick="showExamples()" title="Examples">
+                  <i class="fas fa-lightbulb"></i>
+                </button>
+                <button class="btn btn-ghost" onclick="showVariations()" title="Variations">
+                  <i class="fas fa-shuffle"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="live-preview-container">
+              <div class="section-header small">
+                <h3><i class="fas fa-eye"></i> Live Preview</h3>
+                <span class="preview-status" id="preview-status">Waiting for input...</span>
+              </div>
+              <pre class="live-preview" id="live-preview">Your pattern preview will appear here</pre>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-primary" onclick="generate()">
+                <i class="fas fa-wand-magic-sparkles"></i> Generate Code
+              </button>
+              <button class="btn btn-secondary" onclick="runCode()">
+                <i class="fas fa-play"></i> Run Code
+              </button>
+            </div>
+          </section>
+
+          <!-- Output Section -->
+          <section class="output-section">
+            <div class="section-header">
+              <h2><i class="fas fa-code"></i> Generated Code</h2>
+              <div class="output-meta" id="pattern-meta"></div>
+            </div>
+            
+            <div class="code-container">
+              <div class="code-header">
+                <span id="lang-badge" class="lang-badge">Python</span>
+                <div class="code-actions">
+                  <button class="btn btn-ghost btn-sm" onclick="copyCode()" title="Copy">
+                    <i class="fas fa-copy"></i>
+                  </button>
+                  <button class="btn btn-ghost btn-sm" onclick="downloadCode()" title="Download">
+                    <i class="fas fa-download"></i>
+                  </button>
+                  <button class="btn btn-ghost btn-sm" onclick="shareCode()" title="Share">
+                    <i class="fas fa-share-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <pre id="output"><code>// Your generated code will appear here</code></pre>
+            </div>
+
+            <!-- Code Output -->
+            <div class="output-result-container" id="output-result-container" style="display: none;">
+              <div class="section-header small">
+                <h3><i class="fas fa-terminal"></i> Output</h3>
+                <button class="btn btn-ghost btn-sm" onclick="clearOutput()">Clear</button>
+              </div>
+              <pre class="output-result" id="output-result"></pre>
+            </div>
+            
+            <!-- Explanation Card -->
+            <div class="explanation-card" id="explanation-card">
+              <div class="explanation-header">
+                <h3><i class="fas fa-graduation-cap"></i> How It Works</h3>
+                <div class="badges" id="badges"></div>
+              </div>
+              <p id="explanation">Enter a pattern above and click Generate to see the explanation.</p>
+              
+              <div class="details-grid" id="details-grid" style="display: none;">
+                <div class="detail-item">
+                  <span class="detail-label"><i class="fas fa-clock"></i> Time</span>
+                  <span class="detail-value" id="time-complexity">-</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label"><i class="fas fa-memory"></i> Space</span>
+                  <span class="detail-value" id="space-complexity">-</span>
+                </div>
+              </div>
+              
+              <div class="steps-container" id="steps-container" style="display: none;">
+                <h4><i class="fas fa-list-ol"></i> Step-by-Step</h4>
+                <ol id="steps-list"></ol>
+              </div>
+              
+              <div class="insight-box" id="insight-box" style="display: none;">
+                <i class="fas fa-lightbulb"></i>
+                <span id="key-insight"></span>
+              </div>
+              
+              <div class="concepts-container" id="concepts-container" style="display: none;">
+                <h4><i class="fas fa-tags"></i> Concepts</h4>
+                <div class="concept-tags" id="concept-tags"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- CANVAS TAB -->
+      <div class="tab-content" id="tab-canvas">
+        <div class="canvas-container">
+          <div class="canvas-header">
+            <h2><i class="fas fa-paint-brush"></i> Draw Your Pattern</h2>
+            <div class="canvas-controls">
+              <label>Grid Size: 
+                <input type="range" id="grid-size" min="5" max="20" value="10" oninput="updateGridSize()">
+                <span id="grid-size-display">10x10</span>
+              </label>
+              <label>Symbol: 
+                <input type="text" id="draw-symbol" value="*" maxlength="1" class="symbol-input">
+              </label>
+              <button class="btn btn-ghost" onclick="clearCanvas()">
+                <i class="fas fa-trash"></i> Clear
+              </button>
+              <button class="btn btn-primary" onclick="generateFromCanvas()">
+                <i class="fas fa-wand-magic-sparkles"></i> Generate
+              </button>
+            </div>
+          </div>
+          
+          <div class="drawing-area">
+            <div class="canvas-grid" id="canvas-grid"></div>
+            <div class="canvas-preview">
+              <h3>Pattern Preview</h3>
+              <pre id="canvas-pattern-preview"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHALLENGE TAB -->
+      <div class="tab-content" id="tab-challenge">
+        <div class="challenge-container">
+          <div class="challenge-header">
+            <h2><i class="fas fa-gamepad"></i> Pattern Challenges</h2>
+            <div class="challenge-controls">
+              <select id="challenge-difficulty" onchange="loadChallenge()">
+                <option value="Easy">🟢 Easy</option>
+                <option value="Medium">🟡 Medium</option>
+                <option value="Hard">🔴 Hard</option>
+              </select>
+              <button class="btn btn-primary" onclick="loadChallenge()">
+                <i class="fas fa-random"></i> New Challenge
+              </button>
+            </div>
+          </div>
+
+          <div class="challenge-content">
+            <div class="challenge-target">
+              <div class="challenge-info">
+                <h3 id="challenge-name">Select a difficulty to start</h3>
+                <div class="challenge-meta">
+                  <span class="badge" id="challenge-difficulty-badge">-</span>
+                  <span id="challenge-timer"><i class="fas fa-clock"></i> --:--</span>
+                </div>
+              </div>
+              <div class="target-pattern">
+                <h4>Target Output:</h4>
+                <pre id="challenge-target-output">Click "New Challenge" to begin</pre>
+              </div>
+              <div class="challenge-hints" id="challenge-hints"></div>
+            </div>
+
+            <div class="challenge-editor">
+              <h4>Your Code:</h4>
+              <textarea id="challenge-code" placeholder="Write your Python code here..."></textarea>
+              <div class="challenge-actions">
+                <button class="btn btn-secondary" onclick="runChallengeCode()">
+                  <i class="fas fa-play"></i> Test
+                </button>
+                <button class="btn btn-primary" onclick="submitChallenge()">
+                  <i class="fas fa-check"></i> Submit
+                </button>
+              </div>
+              <div class="challenge-result" id="challenge-result" style="display: none;">
+                <h4>Your Output:</h4>
+                <pre id="challenge-user-output"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="challenge-stats">
+            <h3><i class="fas fa-trophy"></i> Your Stats</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-solved">0</span>
+                <span class="stat-label">Solved</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-streak">0</span>
+                <span class="stat-label">Streak</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value" id="stat-score">0</span>
+                <span class="stat-label">Score</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI TAB -->
+      <div class="tab-content" id="tab-ai">
+        <div class="ai-container">
+          <div class="ai-header">
+            <h2><i class="fas fa-robot"></i> AI Pattern Generator</h2>
+            <p>Describe the pattern you want in natural language</p>
+          </div>
+
+          <div class="ai-input-section">
+            <div class="ai-input-container">
+              <textarea id="ai-description" placeholder="Examples:
+• Create a pyramid pattern with 7 rows
+• Make a diamond shape using # symbol
+• Draw a hollow rectangle with 5 rows
+• Generate Floyd's triangle"></textarea>
+              <button class="btn btn-primary btn-lg" onclick="generateFromDescription()">
+                <i class="fas fa-magic"></i> Generate Pattern
+              </button>
+            </div>
+
+            <div class="ai-suggestions">
+              <h4>Quick Suggestions:</h4>
+              <div class="suggestion-chips">
+                <button class="chip" onclick="useSuggestion('Create a pyramid with 5 rows')">Pyramid</button>
+                <button class="chip" onclick="useSuggestion('Make a diamond pattern')">Diamond</button>
+                <button class="chip" onclick="useSuggestion('Draw a butterfly shape')">Butterfly</button>
+                <button class="chip" onclick="useSuggestion('Create hollow rectangle')">Hollow Box</button>
+                <button class="chip" onclick="useSuggestion('Generate Pascal triangle')">Pascal</button>
+                <button class="chip" onclick="useSuggestion('Make number triangle')">Numbers</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-result" id="ai-result" style="display: none;">
+            <div class="ai-result-header">
+              <h3 id="ai-pattern-name">Generated Pattern</h3>
+              <span class="confidence-badge" id="ai-confidence">High Confidence</span>
+            </div>
+            <div class="ai-result-content">
+              <div class="ai-preview">
+                <h4>Preview:</h4>
+                <pre id="ai-preview-output"></pre>
+              </div>
+              <div class="ai-code">
+                <h4>Code:</h4>
+                <pre id="ai-generated-code"></pre>
+              </div>
+            </div>
+            <div class="ai-actions">
+              <button class="btn btn-secondary" onclick="useInEditor()">
+                <i class="fas fa-edit"></i> Edit in Editor
+              </button>
+              <button class="btn btn-primary" onclick="copyAICode()">
+                <i class="fas fa-copy"></i> Copy Code
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Examples Modal -->
+    <div class="modal" id="examples-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fas fa-shapes"></i> Pattern Examples</h2>
+          <button class="btn btn-ghost" onclick="closeModal('examples-modal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="examples-grid" id="examples-grid"></div>
+      </div>
+    </div>
+
+    <!-- Variations Modal -->
+    <div class="modal" id="variations-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fas fa-shuffle"></i> Pattern Variations</h2>
+          <button class="btn btn-ghost" onclick="closeModal('variations-modal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="variations-grid" id="variations-grid">
+          <p class="loading-text">Enter a pattern first to see variations</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Modal -->
+    <div class="modal" id="history-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fas fa-history"></i> Pattern History</h2>
+          <button class="btn btn-ghost" onclick="closeModal('history-modal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="history-list" id="history-list">
+          <p class="empty-state">No patterns in history yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Modal -->
+    <div class="modal" id="progress-modal">
+      <div class="modal-content modal-lg">
+        <div class="modal-header">
+          <h2><i class="fas fa-trophy"></i> My Progress</h2>
+          <button class="btn btn-ghost" onclick="closeModal('progress-modal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="progress-content">
+          <div class="progress-overview">
+            <div class="progress-stat">
+              <i class="fas fa-check-circle"></i>
+              <span class="progress-value" id="progress-completed">0</span>
+              <span class="progress-label">Patterns Completed</span>
+            </div>
+            <div class="progress-stat">
+              <i class="fas fa-fire"></i>
+              <span class="progress-value" id="progress-streak">0</span>
+              <span class="progress-label">Day Streak</span>
+            </div>
+            <div class="progress-stat">
+              <i class="fas fa-star"></i>
+              <span class="progress-value" id="progress-score">0</span>
+              <span class="progress-label">Total Score</span>
+            </div>
+          </div>
+          <div class="achievements-section">
+            <h3>Achievements</h3>
+            <div class="achievements-grid" id="achievements-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="share-modal">
+      <div class="modal-content modal-sm">
+        <div class="modal-header">
+          <h2><i class="fas fa-share-alt"></i> Share Code</h2>
+          <button class="btn btn-ghost" onclick="closeModal('share-modal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="share-content">
+          <p>Share your pattern code:</p>
+          <input type="text" id="share-link" readonly class="share-input">
+          <button class="btn btn-primary" onclick="copyShareLink()">
+            <i class="fas fa-copy"></i> Copy Link
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <i class="fas fa-check-circle" id="toast-icon"></i>
+      <span id="toast-message">Success!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built with ❤️ for DSA learners | 20+ Patterns | 4 Languages | Challenges & AI</p>
+    </footer>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
